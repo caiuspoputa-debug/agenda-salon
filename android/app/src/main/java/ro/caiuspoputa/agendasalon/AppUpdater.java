@@ -6,7 +6,6 @@ import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
-import androidx.browser.customtabs.CustomTabsClient;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 import java.io.ByteArrayOutputStream;
@@ -17,7 +16,6 @@ import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
@@ -233,11 +231,8 @@ final class AppUpdater {
             URL url = UpdatePolicy.downloadUrl(metadata.url.toString(), metadata.name, metadata.code,
                 versionCode(installed()), checkedAt, SystemClock.elapsedRealtime());
             if (metadata.minSdk > Build.VERSION.SDK_INT) throw new IOException("Unsupported Android version");
-            String browserPackage = CustomTabsClient.getPackageName(activity, Collections.singletonList("com.android.chrome"));
-            if (browserPackage == null) throw new IOException("Browser unavailable");
             Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(url.toString()));
             browser.addCategory(Intent.CATEGORY_BROWSABLE);
-            browser.setPackage(browserPackage);
             activity.startActivity(browser);
             emit(id, result("browser", "Browserul a fost deschis pentru descărcarea actualizării. Deschide APK-ul descărcat pentru a continua în Android."));
         } catch (Exception failure) {

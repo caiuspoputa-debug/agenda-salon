@@ -27,22 +27,21 @@ stubs['ro/caiuspoputa/agendasalon/NativeUpdateBrowserTest.java']=r'''package ro.
 import org.json.*;import java.net.*;import java.io.*;import java.nio.charset.StandardCharsets;
 public final class NativeUpdateBrowserTest {
 static int assertions,reads;static String body;
-static final String URL_APK="https://github.com/caiuspoputa-debug/agenda-salon/releases/download/v1.1.8/Agenda-Salon-1.1.8.apk";
+static final String URL_APK="https://github.com/caiuspoputa-debug/agenda-salon/releases/download/v1.1.9/Agenda-Salon-1.1.9.apk";
 static void ok(boolean b,String m){assertions++;if(!b)throw new AssertionError(m);}
-static String metadata(String url,int code)throws Exception{return new JSONObject().put("versionCode",code).put("versionName","1.1.8").put("minSdk",26).put("size",1234).put("sha256","a".repeat(64)).put("apkUrl",url).toString();}
+static String metadata(String url,int code)throws Exception{return new JSONObject().put("versionCode",code).put("versionName","1.1.9").put("minSdk",26).put("size",1234).put("sha256","a".repeat(64)).put("apkUrl",url).toString();}
 static JSONObject waitFor(AppUpdater u,String id)throws Exception {long end=System.nanoTime()+3_000_000_000L;while(System.nanoTime()<end){String s=u.resultFor(id);if(!s.isEmpty()){JSONObject j=new JSONObject(s);if("terminal".equals(j.optString("stage")))return j.getJSONObject("result");}Thread.sleep(5);}throw new AssertionError("No result");}
 static void status(AppUpdater u,String id,String expected)throws Exception{ok(expected.equals(waitFor(u,id).getString("status")),id+" status");}
 public static void main(String[] args)throws Exception {
 URL.setURLStreamHandlerFactory(protocol->"https".equals(protocol)?new URLStreamHandler(){protected URLConnection openConnection(URL u){ok(UpdatePolicy.METADATA_URL.equals(u.toString()),"Only metadata may be fetched inside Salon");reads++;return new HttpURLConnection(u){public void connect(){}public void disconnect(){}public boolean usingProxy(){return false;}public int getResponseCode(){return 200;}public InputStream getInputStream(){return new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8));}};}}:null);
-android.app.Activity a=new android.app.Activity();a.pm.installed.versionCode=41;AppUpdater u=new AppUpdater(a,(id,r)->{});
+android.app.Activity a=new android.app.Activity();a.pm.installed.versionCode=43;AppUpdater u=new AppUpdater(a,(id,r)->{});
 try {
 u.openDownload("unchecked");status(u,"unchecked","error");ok(a.opened.isEmpty(),"No browser without check");
-body=metadata(URL_APK,43);u.check("check");status(u,"check","available");ok(a.opened.isEmpty(),"Check cannot open browser");int before=reads;
+body=metadata(URL_APK,44);u.check("check");status(u,"check","available");ok(a.opened.isEmpty(),"Check cannot open browser");int before=reads;
 u.openDownload("download");status(u,"download","browser");ok(a.opened.size()==1,"Single explicit browser");
-android.content.Intent intent=a.opened.get(0);ok("VIEW".equals(intent.action),"View action");ok("BROWSABLE".equals(intent.category),"Browsable category");ok("fixture.browser".equals(intent.provider),"Pinned browser package");ok(URL_APK.equals(intent.uri.toString()),"Exact validated URL");ok(reads==before,"No APK download by application");
+android.content.Intent intent=a.opened.get(0);ok("VIEW".equals(intent.action),"View action");ok("BROWSABLE".equals(intent.category),"Browsable category");ok(intent.provider==null,"System may choose the available browser");ok(URL_APK.equals(intent.uri.toString()),"Exact validated URL");ok(reads==before,"No APK download by application");
 u.openDownload("download");ok(a.opened.size()==1,"Duplicate terminal request cannot reopen browser");
 android.os.SystemClock.shift=24L*60*60*1000+1;u.openDownload("expired");status(u,"expired","error");ok(a.opened.size()==1,"Expired metadata rejected");android.os.SystemClock.shift=0;
-androidx.browser.customtabs.CustomTabsClient.provider=null;u.openDownload("missing");status(u,"missing","error");ok(a.opened.size()==1,"Missing browser has no installer fallback");androidx.browser.customtabs.CustomTabsClient.provider="fixture.browser";
 a.missing=true;u.openDownload("activity-fails");status(u,"activity-fails","error");a.missing=false;
 body=metadata(URL_APK,41);u.check("current");status(u,"current","current");u.openDownload("not-newer");status(u,"not-newer","error");ok(a.opened.size()==1,"Current version cannot download");
 int i=0;for(String invalid:new String[]{URL_APK.replace("https:","http:"),URL_APK.replace("agenda-salon","tool-upload-iphone"),URL_APK+"?redirect=x",URL_APK+"#x","content://a/b","file:///sdcard/a.apk","intent://a"}){body=metadata(invalid,43);String id="bad-"+(i++);u.check(id);status(u,id,"error");u.openDownload(id+"-download");status(u,id+"-download","error");}

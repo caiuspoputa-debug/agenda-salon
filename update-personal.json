@@ -1,9 +1,9 @@
 {
-  "versionCode": 43,
-  "versionName": "1.1.8",
+  "versionCode": 44,
+  "versionName": "1.1.9",
   "minSdk": 26,
-  "apkUrl": "https://github.com/caiuspoputa-debug/agenda-salon/releases/download/v1.1.8/Agenda-Salon-1.1.8.apk",
-  "sha256": "978dbc7cdede643692792884a99627f9a1d00b61f4f6d12a99595af6f8dc5296",
-  "size": 5190427,
-  "notes": "Adaugă unirea confirmată a fișelor de client: toate programările finalizate, anulate și viitoare se păstrează pe clientul ales. Verificarea actualizărilor și descărcarea în browser rămân neschimbate."
+  "apkUrl": "https://github.com/caiuspoputa-debug/agenda-salon/releases/download/v1.1.9/Agenda-Salon-1.1.9.apk",
+  "sha256": "47d6bf7eedccc69ab420e43157679f29013cf92bdb652635564ebdd73f58e670",
+  "size": 4825043,
+  "notes": "Repară deschiderea descărcării actualizării: Android alege browserul disponibil pentru APK-ul oficial."
 }
