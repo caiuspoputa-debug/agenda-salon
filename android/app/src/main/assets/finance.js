@@ -68,16 +68,18 @@
 
  function report(state,kind,anchor){
   const {start,end,label}=periodBounds(kind,anchor);
-  if(!state||!Array.isArray(state.appointments)||(state.expenses!==undefined&&!Array.isArray(state.expenses)))throw new Error('Datele financiare nu sunt valide.');
+  if(!state||!Array.isArray(state.appointments)||(state.expenses!==undefined&&!Array.isArray(state.expenses))||(state.incomes!==undefined&&!Array.isArray(state.incomes)))throw new Error('Datele financiare nu sunt valide.');
   const within=item=>item&&typeof item.date==='string'&&item.date>=start&&item.date<=end;
   const appointments=state.appointments.filter(a=>a&&a.status==='completed'&&within(a));
   const expenses=(state.expenses||[]).filter(within).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
-  const revenueCents=sumCents(appointments,'price'),expenseCents=sumCents(expenses,'amount'),netCents=revenueCents-expenseCents;
+  const incomes=(state.incomes||[]).filter(within).sort((a,b)=>b.date.localeCompare(a.date)||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+  const manualRevenueCents=sumCents(incomes,'amount'),revenueCents=sumCents(appointments,'price')+manualRevenueCents,expenseCents=sumCents(expenses,'amount'),netCents=revenueCents-expenseCents;
+  if(!Number.isSafeInteger(revenueCents))throw new Error('Totalul depășește intervalul acceptat.');
   if(!Number.isSafeInteger(netCents))throw new Error('Rezultatul depășește intervalul acceptat.');
   const suppliers=new Map((state.suppliers||[]).map(x=>[x.id,x.name])),groups=new Map();
   expenses.forEach(x=>{const id=x.supplierId||null;if(!groups.has(id))groups.set(id,{id,name:id?(suppliers.get(id)||x.supplierName):'Fără furnizor',amountCents:0,count:0});const group=groups.get(id);group.amountCents+=cents(x.amount);group.count++;});
   const supplierTotals=Array.from(groups.values()).sort((a,b)=>b.amountCents-a.amountCents||a.name.localeCompare(b.name,'ro'));
-  return {kind,start,end,label,revenueCents,expenseCents,netCents,appointmentCount:appointments.length,expenses,appointments,supplierTotals};
+  return {kind,start,end,label,revenueCents,manualRevenueCents,expenseCents,netCents,appointmentCount:appointments.length,expenses,incomes,appointments,supplierTotals};
  }
 
  function monthlyEstimate(state,anchor){

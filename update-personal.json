@@ -1,9 +1,9 @@
 {
-  "versionCode": 44,
-  "versionName": "1.1.9",
+  "versionCode": 45,
+  "versionName": "1.1.10",
   "minSdk": 26,
-  "apkUrl": "https://github.com/caiuspoputa-debug/agenda-salon/releases/download/v1.1.9/Agenda-Salon-1.1.9.apk",
-  "sha256": "47d6bf7eedccc69ab420e43157679f29013cf92bdb652635564ebdd73f58e670",
+  "apkUrl": "https://github.com/caiuspoputa-debug/agenda-salon/releases/download/v1.1.10/Agenda-Salon-1.1.10.apk",
+  "sha256": "91d6c2841884d75ef3befdfe7ef0782a8e4d8f8ab82087b067cf2289b76e0870",
   "size": 4825043,
-  "notes": "Repară deschiderea descărcării actualizării: Android alege browserul disponibil pentru APK-ul oficial."
+  "notes": "Venituri manuale cu dată din trecut, raportare anuală și păstrarea arhivei. Cheltuielile și veniturile manuale intră în rezultatul perioadei. Activarea cu PIN rămâne neschimbată. Pentru sincronizarea veniturilor manuale este necesar Atelier Sync 0.4.1."
 }

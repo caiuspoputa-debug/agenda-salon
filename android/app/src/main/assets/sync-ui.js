@@ -3,6 +3,8 @@
  const STORE='atelier.sync.bundle.v1', LEGACY='atelier.salon.v1';
  const REQUIRED_CAPABILITIES=['suppliers-v1','client-deletion-v1'];
  const hasSalonLogo=state=>!!state?.settings?.workspace&&Object.hasOwn(state.settings.workspace,'logoData');
+ const hasManualIncome=state=>Array.isArray(state?.incomes)&&state.incomes.length>0;
+ const requiresIncomeSync=(state,device={})=>hasManualIncome(state)||hasManualIncome(device.base)||hasManualIncome(device.bootstrap?.state)||[...(device.queue||[]),...(device.conflicts||[])].some(op=>(op.changes||[]).some(change=>change.key.startsWith('incomes/')));
  function requiresLogoSync(state,device={}){
   const settingsHasLogo=settings=>!!settings?.workspace&&Object.hasOwn(settings.workspace,'logoData');
   return hasSalonLogo(state)||hasSalonLogo(device.base)||hasSalonLogo(device.bootstrap?.state)||
@@ -21,6 +23,7 @@
  function requireCapabilities(body,logoRequired=false){
   if(!body||body.protocol!==1||!Array.isArray(body.capabilities)||!REQUIRED_CAPABILITIES.every(capability=>body.capabilities.includes(capability)))throw Object.assign(Error('Actualizează add-on-ul Atelier Sync din HA la versiunea 0.3.0 sau mai nouă, pentru sincronizarea furnizorilor și a clienților șterși. Datele și coada de sincronizare rămân păstrate pe acest dispozitiv.'),{server:true});
   if((logoRequired||hasSalonLogo(body.state))&&!body.capabilities.includes('salon-logo-v1'))throw Object.assign(Error('Pentru sincronizarea logo-ului, actualizează Atelier Sync din HA la versiunea 0.4.0 sau mai nouă. Logo-ul, agenda și modificările netrimise rămân salvate pe acest dispozitiv.'),{server:true});
+  if((hasManualIncome(body.state))&&!body.capabilities.includes('manual-income-v1'))throw Object.assign(Error('Actualizează Atelier Sync pentru veniturile manuale. Datele locale sunt păstrate.'),{server:true});
   return body;
  }
  const clone=x=>JSON.parse(JSON.stringify(x));
@@ -70,7 +73,8 @@
   async function request(path,body,token=device.token){
    const configured=[device.serverUrl,device.remoteUrl].filter(Boolean),urls=[...new Set([...(configured.includes(lastGoodUrl)?[lastGoodUrl]:[]),...configured])];let last;
    const logoRequired=requiresLogoSync(hooks.getState(),device)||hasSalonLogo(body.bootstrap),capabilities=[...REQUIRED_CAPABILITIES,...(logoRequired?['salon-logo-v1']:[])];
-   function checked(result){if(result.ok)return requireCapabilities(result.body,logoRequired);if(result.status)throw Object.assign(Error(result.body?.error||result.error||'HA a refuzat solicitarea.'),{server:true,code:result.body?.code});throw Error(result.error||'HA nu este accesibil.');}
+   const incomeRequired=requiresIncomeSync(hooks.getState(),device)||hasManualIncome(body.bootstrap);
+   function checked(result){if(result.ok){const response=requireCapabilities(result.body,logoRequired);if(incomeRequired&&!response.capabilities.includes('manual-income-v1'))throw Object.assign(Error('Actualizează Atelier Sync pentru veniturile manuale. Datele locale rămân salvate.'),{server:true});return response;}if(result.status)throw Object.assign(Error(result.body?.error||result.error||'HA a refuzat solicitarea.'),{server:true,code:result.body?.code});throw Error(result.error||'HA nu este accesibil.');}
    for(const url of urls){try{
     if(path!=='/v1/status'){const probe=checked(await transport(url,'/v1/status','',{capabilities}));if(device.joined&&probe.workspaceId!==device.workspaceId)throw Object.assign(Error('Adresa indică o altă evidență HA. Datele și modificările locale au fost păstrate.'),{server:true});}
     const response=checked(await transport(url,path,token,{...body,capabilities}));lastGoodUrl=url;return response;

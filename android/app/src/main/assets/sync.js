@@ -29,7 +29,7 @@
 (function (global) {
  'use strict';
  const MAX_OPERATIONS=10000,MAX_CHANGES=500000;
- const COLLECTIONS=['clients','services','appointments','expenses','suppliers'];
+ const COLLECTIONS=['clients','services','appointments','expenses','suppliers','incomes'];
  const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
  const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
  const fail=message=>{throw new Error(message||'Date de sincronizare invalide.');};
@@ -90,13 +90,13 @@
   if(!object(state)||state.version!==1||!object(state.settings)||typeof state.demo!=='boolean')fail('Agenda pentru sincronizare nu este validă.');
   const map={settings:clone(state.settings),meta:{demo:state.demo}};
   COLLECTIONS.forEach(collection=>{
-   const records=state[collection]===undefined&&['expenses','suppliers'].includes(collection)?[]:state[collection];
+   const records=state[collection]===undefined&&['expenses','suppliers','incomes'].includes(collection)?[]:state[collection];
    if(!Array.isArray(records)||records.length>200000)fail();
    records.forEach(record=>{if(!object(record)||!string(record.id,100))fail();const key=collection+'/'+record.id;if(own(map,key))fail('Identificator duplicat în agenda sincronizată.');map[key]=clone(record);});
   });return map;
  }
  function inflate(raw,preferredServiceIds){
-  const map=checkedMap(raw),state={version:1,demo:map.meta.demo,settings:clone(map.settings),clients:[],services:[],appointments:[],expenses:[],suppliers:[]};
+  const map=checkedMap(raw),state={version:1,demo:map.meta.demo,settings:clone(map.settings),clients:[],services:[],appointments:[],expenses:[],suppliers:[],incomes:[]};
   Object.keys(map).sort().forEach(key=>{if(key!=='settings'&&key!=='meta')state[key.slice(0,key.indexOf('/'))].push(clone(map[key]));});
   if(preferredServiceIds!==undefined){
    if(!Array.isArray(preferredServiceIds)||preferredServiceIds.length>200000||preferredServiceIds.some(id=>!string(id,100))||new Set(preferredServiceIds).size!==preferredServiceIds.length)fail('Ordinea serviciilor nu este validă.');
